@@ -1,16 +1,32 @@
 <script setup>
-import { ref } from "vue";
-import { RouterLink, RouterView } from "vue-router";
+import { ref, computed } from "vue";
+import { RouterLink, RouterView, useRouter } from "vue-router";
+import { isLoggedIn, user, logout } from "@/store/useStore";
 
 const isOpen = ref(false);      // Mobile menu toggle
-const isLoggedIn = ref(false);  // Fake auth state
-const name = "Noumi";           // Replace with dynamic name if needed
+const router = useRouter();
 
+
+
+
+const userName = computed(() => user.value?.name || "");
+
+// onMounted(() => {
+//   const savedUser = localStorage.getItem("user");
+//   const savedToken = localStorage.getItem("token");
+//   if (savedUser && savedToken) {
+//     const user = JSON.parse(savedUser);
+//     userName.value = user.name;   // 👈 get the name
+//     isLoggedIn.value = true;
+//   }
+// });
 
 function toggleLogin() {
   isLoggedIn.value = !isLoggedIn.value;
   isOpen.value = false; // close mobile menu if open
 }
+
+
 </script>
 
 <template>
@@ -19,38 +35,55 @@ function toggleLogin() {
       <div class="flex justify-between items-center h-16 relative">
         
         <!-- Logo -->
-          <RouterLink to="/" class="text-2xl font-bold text-blue-600">
-    MyLogo
-  </RouterLink>
+        <RouterLink to="/" class="text-2xl font-bold text-blue-600">
+          MyLogo
+        </RouterLink>
 
         <!-- Desktop Centered Menu -->
         <nav class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 hidden md:flex space-x-8">
-    <RouterLink to="/" class="text-gray-700 hover:text-blue-600 transition hover:underline">
-      Home
-    </RouterLink>
-    <RouterLink to="/about" class="text-gray-700 hover:text-blue-600 transition hover:underline">
-      About
-    </RouterLink>
-    <RouterLink to="/services" class="text-gray-700 hover:text-blue-600 transition hover:underline">
-      Services
-    </RouterLink>
-    <RouterLink to="/contact" class="text-gray-700 hover:text-blue-600 transition hover:underline">
-      Contact
-    </RouterLink>
-  </nav>
+          <RouterLink to="/" class="text-gray-700 hover:text-blue-600 transition hover:underline">
+            Home
+          </RouterLink>
+          <RouterLink to="/about" class="text-gray-700 hover:text-blue-600 transition hover:underline">
+            About
+          </RouterLink>
+          <RouterLink to="/services" class="text-gray-700 hover:text-blue-600 transition hover:underline">
+            Services
+          </RouterLink>
+          <RouterLink to="/contact" class="text-gray-700 hover:text-blue-600 transition hover:underline">
+            Contact
+          </RouterLink>
+        </nav>
 
         <!-- Right Side User Section -->
         <div class="hidden md:flex items-center space-x-4">
-    <span v-if="isLoggedIn" class="text-gray-700">
-      Hello, <span class="font-semibold">{{ name }}</span>
-    </span>
-    <button
-      @click="toggleLogin"
-      class="rounded-full bg-blue-600 text-white px-4 py-2 hover:bg-blue-700 transition"
-    >
-      {{ isLoggedIn ? 'Logout' : 'Login' }}
-    </button>
-  </div>
+          <!-- Show when logged OUT -->
+          <div v-if="!isLoggedIn">
+            <RouterLink
+              to="/login"
+              class="inline-block px-4 py-2 bg-blue-600 text-white font-medium rounded-md 
+                     hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
+            >
+              Login
+            </RouterLink>
+          </div>
+
+          <!-- Show when logged IN -->
+          <div v-else>
+            <div class="flex items-center space-x-4">
+              <span class="text-gray-700">
+                Hello, <span class="font-semibold">{{ userName.charAt(0).toUpperCase() + userName.slice(1) }}</span>
+              </span>
+              <button
+                @click="logout"
+                class="inline-block px-4 py-2 bg-blue-600 text-white font-medium rounded-md 
+                       hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div> <!-- Closing user section div -->
 
         <!-- Mobile Hamburger -->
         <div class="flex md:hidden items-center">
@@ -80,54 +113,42 @@ function toggleLogin() {
             </svg>
           </button>
         </div>
-      </div>
-    </div>
+      </div> <!-- Closing main flex container -->
+    </div> <!-- Closing max-w-7xl container -->
 
     <!-- Mobile Dropdown -->
     <div v-if="isOpen" class="md:hidden bg-white border-t border-gray-200">
-      <nav class="px-4 pt-3 pb-4 space-y-2 text-center">
-        <RouterLink
-          to="/"
-          class="block py-2 text-gray-700 hover:text-blue-600"
-          @click="isOpen = false"
-        >
-          Home
-        </RouterLink>
-        <RouterLink
-          to="/about"
-          class="block py-2 text-gray-700 hover:text-blue-600"
-          @click="isOpen = false"
-        >
-          About
-        </RouterLink>
-        <RouterLink
-          to="/services"
-          class="block py-2 text-gray-700 hover:text-blue-600"
-          @click="isOpen = false"
-        >
-          Services
-        </RouterLink>
-        <RouterLink
-          to="/contact"
-          class="block py-2 text-gray-700 hover:text-blue-600"
-          @click="isOpen = false"
-        >
-          Contact
-        </RouterLink>
+  <nav class="px-4 pt-3 pb-4 space-y-2 text-center">
+    <RouterLink to="/" class="block py-2 text-gray-700 hover:text-blue-600" @click="isOpen = false">Home</RouterLink>
+    <RouterLink to="/about" class="block py-2 text-gray-700 hover:text-blue-600" @click="isOpen = false">About</RouterLink>
+    <RouterLink to="/services" class="block py-2 text-gray-700 hover:text-blue-600" @click="isOpen = false">Services</RouterLink>
+    <RouterLink to="/contact" class="block py-2 text-gray-700 hover:text-blue-600" @click="isOpen = false">Contact</RouterLink>
 
-        <div class="border-t border-gray-200 mt-3 pt-3">
-          <span v-if="isLoggedIn" class="block mb-2 text-gray-700">
-            Hello, <span class="font-semibold">{{ name }}</span>
-          </span>
-          <button
-            @click="toggleLogin"
-            class="rounded-full bg-blue-600 text-white px-6 py-2 hover:bg-blue-700 transition"
-          >
-            {{ isLoggedIn ? 'Logout' : 'Login' }}
-          </button>
-        </div>
-      </nav>
+    <div v-if="isLoggedIn" class="flex items-center justify-center space-x-4 mt-2">
+      <span class="text-gray-700">
+        Hello, <span class="font-semibold">{{ userName.charAt(0).toUpperCase() + userName.slice(1) }}</span>
+      </span>
+      <button
+        @click="logout"
+        class="inline-block px-4 py-2 bg-blue-600 text-white font-medium rounded-md 
+               hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
+      >
+        Logout
+      </button>
     </div>
+
+    <div v-else class="mt-2">
+      <RouterLink
+        to="/login"
+        class="inline-block px-4 py-2 bg-blue-600 text-white font-medium rounded-md 
+               hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
+        @click="isOpen = false"
+      >
+        Login
+      </RouterLink>
+    </div>
+  </nav>
+</div>
   </header>
 
   <main>
